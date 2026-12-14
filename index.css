@@ -583,17 +583,8 @@ body.is-loading { overflow: hidden; }
 
 .loader {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
-    height: var(--app-h, 100svh); /* same height as .hero so the logo sits in the same spot */
+    inset: 0; /* the dark background always covers the whole screen, whatever --app-h ended up as */
     z-index: 1000;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 90px 24px 70px; /* same as .hero so the logo lands in the same spot */
     background: #02010e;
     transition: opacity 0.8s ease, visibility 0.8s ease;
 }
@@ -635,10 +626,16 @@ body.is-loading { overflow: hidden; }
     margin-top: 14px;
 }
 
+/* Content area: same height + padding as .hero so the logo sits in the same spot */
 .loader-inner {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100vh;
+    height: var(--app-h, 100svh);
+    padding: 90px 24px 70px;
 }
 
 .loader-bar-fill {
