@@ -13,7 +13,7 @@
             window.addEventListener('resize', function() { if (window.innerWidth !== w) { w = window.innerWidth; setH(); } });
         })();
     </script>
-    <link rel="stylesheet" href="index.css?v=8">
+    <link rel="stylesheet" href="index.css?v=9">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
 </head>
@@ -324,9 +324,9 @@
             nav = document.createElement('div');
             nav.className = 'cf-nav';
             prev = document.createElement('button');
-            prev.className = 'cf-arrow'; prev.type = 'button'; prev.setAttribute('aria-label', 'Previous project'); prev.innerHTML = '&#8592;';
+            prev.className = 'cf-arrow'; prev.type = 'button'; prev.setAttribute('aria-label', 'Previous project'); prev.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>';
             next = document.createElement('button');
-            next.className = 'cf-arrow'; next.type = 'button'; next.setAttribute('aria-label', 'Next project'); next.innerHTML = '&#8594;';
+            next.className = 'cf-arrow'; next.type = 'button'; next.setAttribute('aria-label', 'Next project'); next.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>';
             dots = document.createElement('div');
             dots.className = 'cf-dots';
             cards.forEach((c, i) => {

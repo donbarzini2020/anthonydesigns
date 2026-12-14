@@ -904,3 +904,14 @@ body.is-loading { overflow: hidden; }
     gap: 22px;
     margin-top: 36px;
 }
+
+/* Carousel arrows: same SVG for both buttons (left one is mirrored), so they match exactly */
+.cf-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 0;
+}
+.cf-arrow svg { display: block; width: 20px; height: 20px; }
+.cf-arrow:first-child svg { transform: scaleX(-1); }
