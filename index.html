@@ -13,7 +13,7 @@
             window.addEventListener('resize', function() { if (window.innerWidth !== w) { w = window.innerWidth; setH(); } });
         })();
     </script>
-    <link rel="stylesheet" href="index.css?v=4">
+    <link rel="stylesheet" href="index.css?v=8">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
 </head>
@@ -296,6 +296,138 @@
             if (entries[0].isIntersecting) { run(); obs.disconnect(); }
         }, { threshold: 0.25 });
         obs.observe(section);
+    })();
+    </script>
+    <script>
+    // Projects carousel. Tablet + desktop: coverflow. Phones (<= 600px): a deck, first card on top
+    // with the next two peeking out underneath. Arrows, dots, swipe and keyboard all work in both.
+    (function() {
+        const grid = document.querySelector('.projects-grid');
+        if (!grid) return;
+        const cards = Array.from(grid.querySelectorAll('.project-card'));
+        const mq = window.matchMedia('(min-width: 601px)');
+        let deck = !mq.matches, slides = [], active = 0, nav, dots, prev, next;
+        let startX = null, moved = false;
+
+        function order() {
+            // Coverflow: first project (Paradise Cove) in the middle with one project on each side
+            if (cards.length > 2) {
+                if (!deck) return [cards[1], cards[0]].concat(cards.slice(2));
+                // Phone deck: Paradise Cove on top, Davie Golf Course last
+                return [cards[0]].concat(cards.slice(2), [cards[1]]);
+            }
+            return cards.slice();
+        }
+        function startIndex() { return (!deck && cards.length > 2) ? 1 : 0; }
+
+        function build() {
+            nav = document.createElement('div');
+            nav.className = 'cf-nav';
+            prev = document.createElement('button');
+            prev.className = 'cf-arrow'; prev.type = 'button'; prev.setAttribute('aria-label', 'Previous project'); prev.innerHTML = '&#8592;';
+            next = document.createElement('button');
+            next.className = 'cf-arrow'; next.type = 'button'; next.setAttribute('aria-label', 'Next project'); next.innerHTML = '&#8594;';
+            dots = document.createElement('div');
+            dots.className = 'cf-dots';
+            cards.forEach((c, i) => {
+                const d = document.createElement('button');
+                d.className = 'cf-dot'; d.type = 'button';
+                d.setAttribute('aria-label', 'Show project ' + (i + 1));
+                d.addEventListener('click', () => go(i));
+                dots.appendChild(d);
+            });
+            nav.append(prev, dots, next);
+            grid.after(nav);
+            prev.addEventListener('click', () => go(active - 1));
+            next.addEventListener('click', () => go(active + 1));
+        }
+
+        function layout() {
+            const w = grid.parentElement.clientWidth;
+            const cardW = deck ? w : Math.min(600, w * 0.62);
+            cards.forEach(c => { c.style.width = cardW + 'px'; c.style.height = 'auto'; });
+            const h = Math.max.apply(null, cards.map(c => c.offsetHeight));
+            const peek = 18; // how much of each stacked card shows (deck)
+            const base = Math.min(2, slides.length - 1) * peek; // room above for cards behind the active one
+            slides.forEach((c, i) => {
+                const d = i - active, a = Math.abs(d);
+                c.style.height = h + 'px';
+                c.style.zIndex = 10 - a;
+                c.classList.toggle('is-active', d === 0);
+                c.tabIndex = d === 0 ? 0 : -1;
+                if (deck) {
+                    c.style.left = '0';
+                    c.style.marginLeft = '0';
+                    // Cards before the active one stay stacked behind it, peeking out above;
+                    // cards after it peek out below.
+                    const s = 1 - a * 0.06;
+                    const ty = d < 0 ? base - a * peek : base + h * (1 - s) + a * peek;
+                    c.style.transform = 'translateY(' + ty + 'px) scale(' + s + ')';
+                    c.style.opacity = a > 2 ? 0 : 1;
+                    c.style.pointerEvents = a > 2 ? 'none' : '';
+                } else {
+                    const step = cardW * 0.6;
+                    c.style.left = '50%';
+                    c.style.marginLeft = (-cardW / 2) + 'px';
+                    c.style.transform = 'translateX(' + (d * step) + 'px) translateZ(' + (-a * 150) + 'px) rotateY(' + (d === 0 ? 0 : (d < 0 ? 42 : -42)) + 'deg)';
+                    c.style.opacity = a > 2 ? 0 : 1;
+                    c.style.pointerEvents = a > 2 ? 'none' : '';
+                }
+            });
+            grid.style.height = (deck ? h + 2 * base : h) + 'px';
+            Array.from(dots.children).forEach((d, i) => d.classList.toggle('is-active', i === active));
+            prev.disabled = active === 0;
+            next.disabled = active === slides.length - 1;
+        }
+
+        function go(i) {
+            active = Math.max(0, Math.min(slides.length - 1, i));
+            layout();
+        }
+
+        function setMode() {
+            deck = !mq.matches;
+            grid.classList.toggle('is-deck', deck);
+            grid.classList.toggle('is-coverflow', !deck);
+            slides = order();
+            active = startIndex();
+            layout();
+        }
+
+        build();
+
+        // A click on a card that is not on top brings it forward instead of opening the link
+        cards.forEach(c => c.addEventListener('click', e => {
+            if (moved) { e.preventDefault(); return; }
+            if (slides.indexOf(c) !== active) { e.preventDefault(); go(slides.indexOf(c)); }
+        }));
+
+        // Swipe / drag
+        grid.addEventListener('pointerdown', e => { startX = e.clientX; moved = false; });
+        grid.addEventListener('pointermove', e => {
+            if (startX !== null && Math.abs(e.clientX - startX) > 8) moved = true;
+        });
+        window.addEventListener('pointerup', e => {
+            if (startX === null) return;
+            const dx = e.clientX - startX;
+            startX = null;
+            if (Math.abs(dx) > 50) go(active + (dx < 0 ? 1 : -1));
+            setTimeout(() => { moved = false; }, 0);
+        });
+        window.addEventListener('pointercancel', () => { startX = null; });
+
+        // Arrow keys while the section is on screen
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            const r = grid.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > window.innerHeight) return;
+            go(active + (e.key === 'ArrowRight' ? 1 : -1));
+        });
+
+        mq.addEventListener('change', setMode);
+        window.addEventListener('resize', layout);
+        window.addEventListener('load', layout);
+        setMode();
     })();
     </script>
 </body>
